@@ -1,0 +1,16 @@
+1=In
+2=Out
+3=Shooter Stop
+4=Up
+5=Down
+6=Back
+7=Stop
+8=Forward
+9=Climb Up
+10=Climb Release
+11=Spin L
+12=Spare 1
+13=Spare 2
+14=Spare 3
+15=Spare 4
+16=Spin R

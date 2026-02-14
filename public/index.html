@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GPIO Control Panel</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #111;
+  font-family: sans-serif;
+  height: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  height: 100vh;
+  gap: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+button {
+  font-size: 22px;
+  border: none;
+  border-radius: 12px;
+  background: #333;
+  color: white;
+  touch-action: manipulation;
+}
+
+button.active {
+  background: #00aa44;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+</style>
+</head>
+<body>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const grid = document.getElementById("grid");
+const buttonStates = {};
+
+async function loadConfig() {
+  const response = await fetch("config.txt");
+  const text = await response.text();
+  const lines = text.split("\n");
+
+  lines.forEach(line => {
+    const [key, value] = line.split("=");
+    if (!key || !value) return;
+
+    const btnNum = parseInt(key.trim());
+    const label = value.trim();
+
+    createButton(btnNum, label);
+  });
+}
+
+function createButton(number, label) {
+  const btn = document.createElement("button");
+  btn.textContent = label;
+  buttonStates[number] = false;
+
+  btn.addEventListener("click", async () => {
+    buttonStates[number] = !buttonStates[number];
+    const state = buttonStates[number] ? "on" : "off";
+
+    btn.classList.toggle("active", buttonStates[number]);
+
+    try {
+      await fetch("http://localhost:3000/gpio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          button: number,
+          value: state
+        })
+      });
+    } catch (err) {
+      console.error("POST failed", err);
+    }
+  });
+
+  grid.appendChild(btn);
+}
+
+loadConfig();
+</script>
+
+</body>
+</html>
